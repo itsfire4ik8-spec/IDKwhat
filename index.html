@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="ru" class="theme-dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Paint Pro | Редактор графики нового поколения</title>
+    
+    <!-- PWA мета-теги -->
+    <meta name="theme-color" content="#7c3aed">
+    <meta name="description" content="Современный графический редактор для рисования и редактирования фото прямо в браузере">
+    <meta name="keywords" content="рисование, фоторедактор, графика, дизайн, paint, фото">
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" href="assets/icons/icon-192.png" type="image/png">
+    <link rel="apple-touch-icon" href="assets/icons/icon-192.png">
+    
+    <!-- Шрифты -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+    
+    <!-- Иконки -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Стили -->
+    <link rel="stylesheet" href="style.css">
+    
+    <!-- Скрипты -->
+    <script src="themes.js" defer></script>
+    <script src="engine.js" defer></script>
+    <script src="tools.js" defer></script>
+    <script src="script.js" type="module" defer></script>
+</head>
+<body>
+    <!-- Загрузочный экран -->
+    <div id="loading-screen" class="loading-screen">
+        <div class="loader">
+            <div class="loader-spinner"></div>
+            <div class="loader-text">Загружаем Paint Pro...</div>
+        </div>
+    </div>
+
+    <!-- Основной интерфейс -->
+    <div class="app-container" id="app">
+        <!-- Верхняя панель -->
+        <header class="app-header">
+            <div class="header-left">
+                <div class="logo" id="logo">
+                    <i class="fas fa-paint-brush"></i>
+                    <span class="logo-text">Paint Pro</span>
+                </div>
+                
+                <div class="document-info">
+                    <span id="document-name">Новый проект</span>
+                    <span class="document-size" id="document-size">1920×1080</span>
+                </div>
+            </div>
+            
+            <div class="header-center">
+                <div class="zoom-controls">
+                    <button class="btn-icon" id="zoom-out" title="Уменьшить">
+                        <i class="fas fa-search-minus"></i>
+                    </button>
+                    <span class="zoom-level" id="zoom-level">100%</span>
+                    <button class="btn-icon" id="zoom-in" title="Увеличить">
+                        <i class="fas fa-search-plus"></i>
+                    </button>
+                </div>
+            </div>
+            
+            <div class="header-right">
+                <button class="btn btn-secondary" id="save-btn">
+                    <i class="fas fa-save"></i>
+                    <span>Сохранить</span>
+                </button>
+                
+                <div class="user-menu">
+                    <button class="btn-icon" id="theme-toggle" title="Сменить тему">
+                        <i class="fas fa-moon"></i>
+                    </button>
+                    
+                    <div class="dropdown">
+                        <button class="btn-icon" id="settings-btn" title="Настройки">
+                            <i class="fas fa-cog"></i>
+                        </button>
+                        <div class="dropdown-menu">
+                            <a href="#" id="export-btn"><i class="fas fa-download"></i> Экспорт</a>
+                            <a href="#" id="import-btn"><i class="fas fa-upload"></i> Импорт</a>
+                            <a href="#" id="theme-editor-btn"><i class="fas fa-palette"></i> Редактор тем</a>
+                            <div class="divider"></div>
+                            <a href="#" id="help-btn"><i class="fas fa-question-circle"></i> Справка</a>
+                            <a href="#" id="about-btn"><i class="fas fa-info-circle"></i> О программе</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </header>
+
+        <!-- Основная область -->
+        <main class="app-main">
+            <!-- Левая панель инструментов -->
+            <aside class="toolbar-left">
+                <div class="tool-group">
+                    <h3 class="tool-group-title">Инструменты</h3>
+                    <div class="tool-grid">
+                        <button class="tool-btn active" data-tool="brush" title="Кисть (B)">
+                            <i class="fas fa-paint-brush"></i>
+                            <span class="tool-tip">Кисть</span>
+                        </button>
+                        <button class="tool-btn" data-tool="pencil" title="Карандаш (P)">
+                            <i class="fas fa-pencil-alt"></i>
+                            <span class="tool-tip">Карандаш</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eraser" title="Ластик (E)">
+                            <i class="fas fa-eraser"></i>
+                            <span class="tool-tip">Ластик</span>
+                        </button>
+                        <button class="tool-btn" data-tool="fill" title="Заливка (G)">
+                            <i class="fas fa-fill-drip"></i>
+                            <span class="tool-tip">Заливка</span>
+                        </button>
+                        <button class="tool-btn" data-tool="text" title="Текст (T)">
+                            <i class="fas fa-font"></i>
+                            <span class="tool-tip">Текст</span>
+                        </button>
+                        <button class="tool-btn" data-tool="shape" title="Фигуры (U)">
+                            <i class="fas fa-shapes"></i>
+                            <span class="tool-tip">Фигуры</span>
+                        </button>
+                        <button class="tool-btn" data-tool="line" title="Линия (L)">
+                            <i class="fas fa-slash"></i>
+                            <span class="tool-tip">Линия</span>
+                        </button>
+                        <button class="tool-btn" data-tool="selection" title="Выделение (M)">
+                            <i class="fas fa-vector-square"></i>
+                            <span class="tool-tip">Выделение</span>
+                        </button>
+                        <button class="tool-btn" data-tool="eyedropper" title="Пипетка (I)">
+                            <i class="fas fa-eye-dropper"></i>
+                            <span class="tool-tip">Пипетка</span>
+                        </button>
+                        <button class="tool-btn" data-tool="gradient" title="Градиент (G)">
+                            <i class="fas fa-gradient"></i>
+                            <span class="tool-tip">Градиент</span>
+                        </button>
+                        <button class="tool-btn" data-tool="stamp" title="Штамп (S)">
+                            <i class="fas fa-stamp"></i>
+                            <span class="tool-tip">Штамп</span>
+                        </button>
+                        <button class="tool-btn" data-tool="symmetry" title="Симметрия (Y)">
+                            <i class="fas fa-snowflake"></i>
+                            <span class="tool-tip">Симметрия</span>
+                        </button>
+                    </div>
+                </div>
+
+                <div class="tool-group">
+                    <h3 class="tool-group-title">Настройки</h3>
+                    <div class="tool-settings">
+                        <div class="setting">
+                            <label for="brush-size">Размер:</label>
+                            <input type="range" id="brush-size" min="1" max="100" value="10">
+                            <span id="brush-size-value">10px</span>
+                        </div>
+                        <div class="setting">
+                            <label for="brush-opacity">Непрозрачность:</label>
+                            <input type="range" id="brush-opacity" min="1" max="100" value="100">
+                            <span id="opacity-value">100%</span>
+                        </div>
+                        <div class="setting">
+                            <label for="brush-hardness">Жесткость:</label>
+                            <input type="range" id="brush-hardness" min="1" max="100" value="80">
+                            <span id="hardness-value">80%</span>
+                        </div>
+                        <div class="setting">
+                            <label for="brush-type">Тип кисти:</label>
+                            <select id="brush-type">
+                                <option value="round">Круглая</option>
+                                <option value="square">Квадратная</option>
+                                <option value="texture">Текстурированная</option>
+                                <option value="watercolor">Акварель</option>
+                                <option value="neon">Неоновая</option>
+                                <option value="chalk">Меловая</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </aside>
+
+            <!-- Центральная область - Холст -->
+            <section class="canvas-area">
+                <div class="canvas-container" id="canvas-container">
+                    <canvas id="main-canvas" width="1920" height="1080"></canvas>
+                    <canvas id="temp-canvas" width="1920" height="1080"></canvas>
+                    <canvas id="grid-canvas" width="1920" height="1080"></canvas>
+                    
+                    <!-- Направляющие и сетка -->
+                    <div class="guides"></div>
+                    <div class="ruler-horizontal"></div>
+                    <div class="ruler-vertical"></div>
+                    
+                    <!-- Контекстное меню холста -->
+                    <div class="context-menu" id="canvas-context-menu">
+                        <a href="#" class="menu-item"><i class="fas fa-copy"></i> Копировать</a>
+                        <a href="#" class="menu-item"><i class="fas fa-paste"></i> Вставить</a>
+                        <div class="divider"></div>
+                        <a href="#" class="menu-item"><i class="fas fa-undo"></i> Отменить</a>
+                        <a href="#" class="menu-item"><i class="fas fa-redo"></i> Повторить</a>
+                        <div class="divider"></div>
+                        <a href="#" class="menu-item"><i class="fas fa-crop"></i> Кадрировать</a>
+                        <a href="#" class="menu-item"><i class="fas fa-expand"></i> Изменить размер</a>
+                    </div>
+                </div>
+                
+                <!-- Статус бар -->
+                <div class="status-bar">
+                    <span class="status-coords" id="mouse-coords">X: 0, Y: 0</span>
+                    <span class="status-tool" id="current-tool">Инструмент: Кисть</span>
+                    <span class="status-fps" id="fps-counter">60 FPS</span>
+                    <span class="status-zoom">Масштаб: <span id="zoom-display">100%</span></span>
+                </div>
+            </section>
+
+            <!-- Правая панель -->
+            <aside class="sidebar-right">
+                <!-- Цветовая палитра -->
+                <div class="panel colors-panel">
+                    <h3 class="panel-title">Цвета</h3>
+                    <div class="color-picker-container">
+                        <div class="color-preview">
+                            <div class="current-color" id="current-color"></div>
+                            <div class="secondary-color" id="secondary-color"></div>
+                        </div>
+                        <div class="color-sliders">
+                            <div class="color-slider">
+                                <label>R</label>
+                                <input type="range" id="color-r" min="0" max="255" value="124">
+                            </div>
+                            <div class="color-slider">
+                                <label>G</label>
+                                <input type="range" id="color-g" min="0" max="255" value="58">
+                            </div>
+                            <div class="color-slider">
+                                <label>B</label>
+                                <input type="range" id="color-b" min="0" max="255" value="237">
+                            </div>
+                            <div class="color-slider">
+                                <label>A</label>
+                                <input type="range" id="color-a" min="0" max="100" value="100">
+                            </div>
+                        </div>
+                        <div class="color-hex">
+                            <input type="text" id="color-hex" value="#7C3AED" maxlength="9">
+                            <button class="btn-icon" id="color-picker-toggle">
+                                <i class="fas fa-eye-dropper"></i>
+                            </button>
+                        </div>
+                    </div>
+                    
+                    <div class="color-presets">
+                        <div class="preset-grid">
+                            <div class="color-preset" style="background-color: #7C3AED;"></div>
+                            <div class="color-preset" style="background-color: #3B82F6;"></div>
+                            <div class="color-preset" style="background-color: #10B981;"></div>
+                            <div class="color-preset" style="background-color: #F59E0B;"></div>
+                            <div class="color-preset" style="background-color: #EF4444;"></div>
+                            <div class="color-preset" style="background-color: #8B5CF6;"></div>
+                            <div class="color-preset" style="background-color: #06B6D4;"></div>
+                            <div class="color-preset" style="background-color: #84CC16;"></div>
+                            <div class="color-preset" style="background-color: #000000;"></div>
+                            <div class="color-preset" style="background-color: #FFFFFF; border: 1px solid #ccc;"></div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Панель слоев -->
+                <div class="panel layers-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">Слои</h3>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="add-layer" title="Добавить слой">
+                                <i class="fas fa-plus"></i>
+                            </button>
+                            <button class="btn-icon" id="merge-layers" title="Объединить слои">
+                                <i class="fas fa-layer-group"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="layers-list" id="layers-list">
+                        <!-- Слои будут добавляться динамически -->
+                    </div>
+                </div>
+
+                <!-- Панель истории -->
+                <div class="panel history-panel">
+                    <div class="panel-header">
+                        <h3 class="panel-title">История</h3>
+                        <div class="panel-actions">
+                            <button class="btn-icon" id="undo-btn" title="Отменить (Ctrl+Z)">
+                                <i class="fas fa-undo"></i>
+                            </button>
+                            <button class="btn-icon" id="redo-btn" title="Повторить (Ctrl+Y)">
+                                <i class="fas fa-redo"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <div class="history-list" id="history-list">
+                        <!-- История действий будет добавляться динамически -->
+                    </div>
+                </div>
+            </aside>
+        </main>
+
+        <!-- Нижняя панель -->
+        <footer class="app-footer">
+            <div class="footer-left">
+                <button class="btn-icon" id="grid-toggle" title="Сетка (Ctrl+')">
+                    <i class="fas fa-th"></i>
+                </button>
+                <button class="btn-icon" id="rulers-toggle" title="Линейки (Ctrl+R)">
+                    <i class="fas fa-ruler-combined"></i>
+                </button>
+                <button class="btn-icon" id="guides-toggle" title="Направляющие (Ctrl+;)">
+                    <i class="fas fa-drafting-compass"></i>
+                </button>
+            </div>
+            
+            <div class="footer-center">
+                <div class="quick-actions">
+                    <button class="btn btn-sm" id="new-project">
+                        <i class="fas fa-file"></i> Новый
+                    </button>
+                    <button class="btn btn-sm" id="open-project">
+                        <i class="fas fa-folder-open"></i> Открыть
+                    </button>
+                    <button class="btn btn-sm btn-primary" id="export-image">
+                        <i class="fas fa-download"></i> Экспорт
+                    </button>
+                </div>
+            </div>
+            
+            <div class="footer-right">
+                <span class="app-version">Paint Pro v1.0.0</span>
+                <button class="btn-icon" id="fullscreen-toggle" title="Полный экран (F11)">
+                    <i class="fas fa-expand"></i>
+                </button>
+            </div>
+        </footer>
+
+        <!-- Модальные окна -->
+        <div class="modal" id="theme-editor-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Редактор тем</h2>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="theme-editor">
+                        <div class="theme-presets">
+                            <h3>Готовые темы</h3>
+                            <div class="presets-grid">
+                                <div class="theme-preset active" data-theme="purple-dark">
+                                    <div class="theme-preview">
+                                        <div class="preview-color" style="background-color: #0f0f23;"></div>
+                                        <div class="preview-color" style="background-color: #7c3aed;"></div>
+                                    </div>
+                                    <span>Фиолетовая</span>
+                                </div>
+                                <div class="theme-preset" data-theme="blue-light">
+                                    <div class="theme-preview">
+                                        <div class="preview-color" style="background-color: #f8fafc;"></div>
+                                        <div class="preview-color" style="background-color: #3b82f6;"></div>
+                                    </div>
+                                    <span>Голубая</span>
+                                </div>
+                                <div class="theme-preset" data-theme="green-dark">
+                                    <div class="theme-preview">
+                                        <div class="preview-color" style="background-color: #0f1f15;"></div>
+                                        <div class="preview-color" style="background-color: #10b981;"></div>
+                                    </div>
+                                    <span>Зеленая</span>
+                                </div>
+                                <div class="theme-preset" data-theme="sunset">
+                                    <div class="theme-preview">
+                                        <div class="preview-color" style="background-color: #1a0b2e;"></div>
+                                        <div class="preview-color" style="background-color: #ff6b6b;"></div>
+                                        <div class="preview-color" style="background-color: #ffa726;"></div>
+                                    </div>
+                                    <span>Закат</span>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="custom-theme">
+                            <h3>Создать свою тему</h3>
+                            <div class="color-inputs">
+                                <div class="color-input-group">
+                                    <label>Фон:</label>
+                                    <input type="color" id="theme-bg" value="#0f0f23">
+                                </div>
+                                <div class="color-input-group">
+                                    <label>Поверхность:</label>
+                                    <input type="color" id="theme-surface" value="#1a1a2e">
+                                </div>
+                                <div class="color-input-group">
+                                    <label>Основной цвет:</label>
+                                    <input type="color" id="theme-primary" value="#7c3aed">
+                                </div>
+                                <div class="color-input-group">
+                                    <label>Акцент:</label>
+                                    <input type="color" id="theme-accent" value="#8b5cf6">
+                                </div>
+                            </div>
+                            <button class="btn btn-primary" id="save-theme">
+                                <i class="fas fa-save"></i> Сохранить тему
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="export-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>Экспорт изображения</h2>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- Контент модального окна экспорта -->
+                </div>
+            </div>
+        </div>
+
+        <div class="modal" id="about-modal">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2>О Paint Pro</h2>
+                    <button class="btn-icon modal-close">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <!-- Контент модального окна "О программе" -->
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Уведомления -->
+    <div class="notification-container" id="notification-container"></div>
+
+    <!-- Контекстное меню для логотипа -->
+    <div class="context-menu" id="logo-context-menu">
+        <a href="#" class="menu-item" id="change-logo">
+            <i class="fas fa-image"></i> Изменить логотип
+        </a>
+        <a href="#" class="menu-item" id="reset-logo">
+            <i class="fas fa-undo"></i> Сбросить логотип
+        </a>
+        <div class="divider"></div>
+        <a href="#" class="menu-item" id="export-logo">
+            <i class="fas fa-download"></i> Экспорт логотипа
+        </a>
+    </div>
+</body>
+</html>
